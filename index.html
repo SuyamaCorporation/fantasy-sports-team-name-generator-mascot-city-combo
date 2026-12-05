@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファンタジー チーム名 ジェネレーター</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .sport-btn.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+  .color-swatch { width: 2rem; height: 2rem; border-radius: 0.4rem; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; transition: transform 0.1s; }
+  .color-swatch:hover { transform: scale(1.15); }
+  .fav-item { transition: all 0.2s; }
+  .fav-item:hover { background: #2d3748; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 to-indigo-900 min-h-screen p-4 text-gray-100">
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold text-center text-yellow-400 mb-1">ファンタジー チーム名 ジェネレーター</h1>
+  <p class="text-center text-gray-400 text-sm mb-5">都市 × マスコット × スタイルで最強チームを命名</p>
+
+  <!-- Sport selector -->
+  <div class="bg-white/10 rounded-2xl p-4 mb-4">
+    <p class="text-sm text-gray-300 mb-2 font-semibold">スポーツ種目</p>
+    <div class="flex gap-2 flex-wrap" role="group" aria-label="スポーツ種目選択">
+      <button class="sport-btn active px-3 py-1.5 rounded-lg border border-purple-400 text-sm transition" data-sport="soccer"   tabindex="0">⚽ サッカー</button>
+      <button class="sport-btn px-3 py-1.5 rounded-lg border border-purple-400 text-sm transition" data-sport="baseball" tabindex="0">⚾ 野球</button>
+      <button class="sport-btn px-3 py-1.5 rounded-lg border border-purple-400 text-sm transition" data-sport="basket"   tabindex="0">🏀 バスケ</button>
+      <button class="sport-btn px-3 py-1.5 rounded-lg border border-purple-400 text-sm transition" data-sport="rugby"    tabindex="0">🏉 ラグビー</button>
+      <button class="sport-btn px-3 py-1.5 rounded-lg border border-purple-400 text-sm transition" data-sport="other"    tabindex="0">🏆 その他</button>
+    </div>
+  </div>
+
+  <!-- Generated name card -->
+  <div class="bg-white/10 rounded-2xl p-6 mb-4 text-center">
+    <div id="team-badge" class="inline-block mb-3 px-6 py-2 rounded-full text-xs font-bold" style="background:#7c3aed;color:white">TEAM</div>
+    <div id="team-name" class="text-3xl font-black text-white mb-2 leading-tight">生成ボタンを押してください</div>
+    <div id="team-sub"  class="text-gray-300 text-sm mb-4"></div>
+
+    <!-- Color display -->
+    <div class="flex justify-center gap-3 mb-4">
+      <div>
+        <p class="text-xs text-gray-400 mb-1">メインカラー</p>
+        <div id="color-main" class="color-swatch mx-auto" title="メインカラー" aria-label="メインカラー"></div>
+        <p id="color-main-hex" class="text-xs text-center mt-1 text-gray-300"></p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400 mb-1">サブカラー</p>
+        <div id="color-sub" class="color-swatch mx-auto" title="サブカラー" aria-label="サブカラー"></div>
+        <p id="color-sub-hex" class="text-xs text-center mt-1 text-gray-300"></p>
+      </div>
+    </div>
+
+    <div class="flex gap-3 justify-center flex-wrap">
+      <button id="btn-gen"   class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold py-2 px-8 rounded-xl text-lg transition" aria-label="チーム名を生成する">生成！</button>
+      <button id="btn-recolor" class="bg-white/20 hover:bg-white/30 text-white font-semibold py-2 px-5 rounded-xl transition" aria-label="カラーを変更する">カラー変更</button>
+      <button id="btn-fav"   class="bg-pink-600 hover:bg-pink-500 text-white font-semibold py-2 px-5 rounded-xl transition" aria-label="お気に入りに追加する">★ お気に入り</button>
+    </div>
+  </div>
+
+  <!-- Favorites -->
+  <div class="bg-white/10 rounded-2xl p-4">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="font-bold text-yellow-400">★ お気に入り（最大10件）</h2>
+      <button id="btn-clear-fav" class="text-xs text-gray-400 hover:text-red-400 transition" aria-label="お気に入りを全削除">全削除</button>
+    </div>
+    <div id="fav-list" class="space-y-1 text-sm text-gray-300">
+      <p id="fav-empty" class="text-gray-500 text-xs">まだお気に入りがありません</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  cities: ['東京', '大阪', '京都', '福岡', '名古屋', '札幌', '横浜', '神戸', '仙台', '広島',
+           'ロンドン', 'ニューヨーク', 'パリ', 'ベルリン', 'シドニー', 'リオ', 'ドバイ', 'ソウル'],
+  mascots: {
+    soccer:   ['イーグルス', 'ドラゴンズ', 'ユニコーンズ', 'フォックス', 'ウルブズ', 'フェニックス', 'シャークス', 'タイガース', 'バイソンズ', 'パンサーズ'],
+    baseball: ['ホークス', 'ジャイアンツ', 'マリンズ', 'ベアーズ', 'ライオンズ', 'イーグルス', 'バッファローズ', 'コヨーテズ'],
+    basket:   ['レイカーズ', 'ウォリアーズ', 'ロケッツ', 'サンダー', 'マジック', 'バイキングス', 'ストームズ'],
+    rugby:    ['ウォリアーズ', 'オールスターズ', 'クラッシャーズ', 'タイタンズ', 'ストームズ', 'ライノズ'],
+    other:    ['レジェンズ', 'マーベリックス', 'ファントムズ', 'コメッツ', 'グラディエーターズ', 'ストライカーズ']
+  },
+  adjectives: ['ロイヤル', 'ファイアー', 'ゴールデン', 'アイアン', 'シルバー', 'ストーム', 'スカイ', 'ブレイブ',
+               'ミスティック', 'サンダー', 'シャドウ', 'ブレイズ', 'フロスト', 'スティール', 'クリムゾン', 'ネオン']
+};
+
+const COLORS = [
+  '#e63946','#2a9d8f','#e9c46a','#264653','#f4a261','#a8dadc',
+  '#457b9d','#1d3557','#6a0572','#f72585','#4cc9f0','#4361ee',
+  '#7209b7','#3a86ff','#fb8500','#023047','#219ebc','#8ecae6',
+  '#06d6a0','#ef476f','#ffd166','#118ab2','#073b4c','#c77dff'
+];
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function randomColor() { return pick(COLORS); }
+
+let currentEntry = null;
+let currentSport = 'soccer';
+
+document.querySelectorAll('.sport-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSport = btn.dataset.sport;
+  });
+});
+
+function generate() {
+  const city    = pick(DATA.cities);
+  const mascots = DATA.mascots[currentSport] || DATA.mascots.other;
+  const mascot  = pick(mascots);
+  const adj     = pick(DATA.adjectives);
+  const name    = `${city} ${adj} ${mascot}`;
+  const colorMain = randomColor();
+  const colorSub  = randomColor();
+
+  currentEntry = { name, city, mascot, adj, sport: currentSport, colorMain, colorSub };
+  renderCard(currentEntry);
+}
+
+function renderCard(entry) {
+  const sportLabels = { soccer:'サッカー', baseball:'野球', basket:'バスケ', rugby:'ラグビー', other:'スポーツ' };
+  document.getElementById('team-badge').textContent = sportLabels[entry.sport] || entry.sport;
+  document.getElementById('team-badge').style.background = entry.colorMain;
+  document.getElementById('team-name').textContent = entry.name;
+  document.getElementById('team-sub').textContent = `${entry.city} 拠点 | マスコット: ${entry.mascot}`;
+  setColorSwatch('color-main', 'color-main-hex', entry.colorMain);
+  setColorSwatch('color-sub',  'color-sub-hex',  entry.colorSub);
+}
+
+function setColorSwatch(swatchId, hexId, color) {
+  document.getElementById(swatchId).style.background = color;
+  document.getElementById(hexId).textContent = color;
+}
+
+document.getElementById('btn-gen').addEventListener('click', generate);
+
+document.getElementById('btn-recolor').addEventListener('click', () => {
+  if (!currentEntry) return;
+  currentEntry.colorMain = randomColor();
+  currentEntry.colorSub  = randomColor();
+  renderCard(currentEntry);
+});
+
+// --- Favorites ---
+function loadFavs() {
+  try { return JSON.parse(localStorage.getItem('teamgen_favs') || '[]'); } catch { return []; }
+}
+
+function saveFavs(favs) {
+  localStorage.setItem('teamgen_favs', JSON.stringify(favs));
+}
+
+function renderFavs() {
+  const favs = loadFavs();
+  const list = document.getElementById('fav-list');
+  const empty = document.getElementById('fav-empty');
+  if (!favs.length) {
+    empty.classList.remove('hidden');
+    list.querySelectorAll('.fav-item').forEach(el => el.remove());
+    return;
+  }
+  empty.classList.add('hidden');
+  list.querySelectorAll('.fav-item').forEach(el => el.remove());
+  favs.forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'fav-item flex items-center justify-between gap-2 p-2 rounded-lg';
+    div.innerHTML = `
+      <span class="inline-block w-3 h-3 rounded-full flex-shrink-0" style="background:${escapeAttr(f.colorMain)}"></span>
+      <span class="flex-1 font-semibold text-white text-sm">${escapeHtml(f.name)}</span>
+      <span class="text-xs text-gray-400">${escapeHtml(f.sport)}</span>
+      <button class="text-red-400 hover:text-red-300 text-xs px-1" data-idx="${i}" aria-label="${escapeAttr(f.name)}を削除">削除</button>
+    `;
+    div.querySelector('button').addEventListener('click', () => removeFav(i));
+    list.appendChild(div);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(str) {
+  return String(str).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function removeFav(idx) {
+  const favs = loadFavs();
+  favs.splice(idx, 1);
+  saveFavs(favs);
+  renderFavs();
+}
+
+document.getElementById('btn-fav').addEventListener('click', () => {
+  if (!currentEntry) { alert('まず生成してください。'); return; }
+  const favs = loadFavs();
+  if (favs.length >= 10) { alert('お気に入りは最大10件です。'); return; }
+  if (favs.some(f => f.name === currentEntry.name)) { alert('すでに追加済みです。'); return; }
+  favs.push({ ...currentEntry });
+  saveFavs(favs);
+  renderFavs();
+});
+
+document.getElementById('btn-clear-fav').addEventListener('click', () => {
+  if (!confirm('お気に入りを全削除しますか？')) return;
+  localStorage.removeItem('teamgen_favs');
+  renderFavs();
+});
+
+// Init
+renderFavs();
+generate();
+</script>
+</body>
+</html>
